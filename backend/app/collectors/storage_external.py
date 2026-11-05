@@ -211,7 +211,7 @@ def get_uuid_from_device(device: str | None) -> str | None:
 
     # Fallback: use lsblk to get UUID
     rc, out, _ = _run_cmd(
-        ["lsblk", "-n", "-o", "UUID", os.path.basename(device)],
+        ["lsblk", "-n", "-o", "UUID", device],
         timeout=2.0,
     )
     if rc == 0 and out.strip():

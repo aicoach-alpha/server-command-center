@@ -396,6 +396,23 @@ class TestUUIDContinuity:
 # ---------------------------------------------------------------------------
 
 class TestMountValidation:
+    def test_unprivileged_blkid_falls_back_to_absolute_lsblk_device(self, monkeypatch):
+        """Rootless blkid can return empty output even for a mounted filesystem."""
+        import app.collectors.storage_external as se
+        calls = []
+
+        def mock_cmd(argv, timeout=3.0):
+            calls.append(argv)
+            if argv[0] == "blkid":
+                return (0, "", "")
+            if argv == ["lsblk", "-n", "-o", "UUID", "/dev/sdc1"]:
+                return (0, EXPECTED_UUID + "\n", "")
+            return (32, "", "not a block device")
+
+        monkeypatch.setattr(se, "_run_cmd", mock_cmd)
+        assert se.get_uuid_from_device("/dev/sdc1") == EXPECTED_UUID
+        assert calls[-1] == ["lsblk", "-n", "-o", "UUID", "/dev/sdc1"]
+
     def test_mount_dir_exists_not_mounted_is_unmounted(self, monkeypatch):
         """If /mnt/data directory exists but no filesystem mounted -> CONNECTED_UNMOUNTED."""
         c = StorageExternalCollector()
