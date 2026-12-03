@@ -27,8 +27,8 @@ def main() -> int:
     if first != second:
         print("Passwords do not match.", file=sys.stderr)
         return 2
-    if len(first) < 12:
-        print("Use at least 12 characters.", file=sys.stderr)
+    if len(first) < 8:
+        print("Use at least 8 characters.", file=sys.stderr)
         return 2
 
     path = Path(args.output).expanduser()
